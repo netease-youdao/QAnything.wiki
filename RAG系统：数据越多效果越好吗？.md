@@ -1,5 +1,5 @@
 
-![qanything_logo](https://github.com/netease-youdao/QAnything/assets/29041332/40348754-bdaa-4ada-b09d-627fcd30c4cc)
+![1_qanything](https://github.com/netease-youdao/QAnything/assets/29041332/a3e2b173-7e24-4937-8255-c6d05f4ed674)
 
 
 # 引言
@@ -12,7 +12,8 @@
 
 RAG是一种将知识检索与生成模型相结合的技术，可以提高问答系统的准确性和相关性。它通过从外部知识源中动态检索信息，并将检索到的数据作为参考来组织答案，从而能有效缓解LLM中存在的幻觉问题。
 
-![RAG系统](https://github.com/netease-youdao/QAnything/assets/29041332/a7bc83d6-97b8-4dc5-afc3-7003ff2065ae)
+![2_rag系统](https://github.com/netease-youdao/QAnything/assets/29041332/a3227492-31de-4b8c-93e5-3de550c456bf)
+
 RAG的工作流程主要包含三个模块：
 
 索引（indexing）：文本索引的构建包括以下步骤：文档解析、文本分块、Embedding向量化和创建索引。先将不同格式的原始文件解析转换为纯文本，再把文本切分成较小的文本块。通过Embedding为每一个文本块生成一个向量表示，用于计算文本向量和问题向量之间的相似度。创建索引将原始文本块和Embedding向量以键值对的形式存储，以便将来进行快速和频繁的搜索。
@@ -48,7 +49,8 @@ RAG的工作流程主要包含三个模块：
 # 实验：数据量对于问答效果的影响
 
 以教育领域的知识库问答为例，我们基于RAG做了一个升学百科问答的应用，专门解答用户关于高考升学规划和志愿填报政策相关的问题。
-![升学百科问答](https://github.com/netease-youdao/QAnything/assets/29041332/d9d5b4c4-0387-4bca-98bc-4f27d2af5134)
+
+![3_升学百科问答](https://github.com/netease-youdao/QAnything/assets/29041332/9d941879-bc63-4222-ba7b-fd1c81efe6a9)
 
 升学百科问答不是给定数据，给定问题，然后只需要去优化算法或者系统的Benchmark任务。它的问题是开放的，数据也是开放的（你可以收集到尽可能多的相关数据来提升问答的效果）。所以优化的变量就多了一个：系统是一部分，数据也是一部分。问答效果的好坏不光取决于好的RAG系统，还取决于你的数据量够不够，覆盖的知识全不全？如何优化RAG能让它完全发挥出海量数据的价值是我们研究的重点。
 
@@ -59,7 +61,8 @@ RAG的工作流程主要包含三个模块：
 RAG系统：一个经典的RAG系统，包括文本解析切片，embedding向量化建库，检索相关片段，语言模型总结问答等模块。
 
 领域数据：我们收集了海量升学规划相关的资料来验证数据的问题，包括教育领域的互联网数据，书本资料，FAQ问答对等。
-![RAG在升学百科问答中的实践](https://github.com/netease-youdao/QAnything/assets/29041332/a47128ac-a8cd-4b45-b97d-04c48458b364)
+
+![4_rag在升学百科问答中的实践](https://github.com/netease-youdao/QAnything/assets/29041332/5a4eec9f-9c32-4a70-9174-42cd49318ab3)
 
 
 # 结果：检索退化问题
@@ -72,13 +75,23 @@ baseline：第一批数据加入后问答正确率有42.6%，此时有一些问�
 
 坏消息：当加入第三批数据的时候，我们最担心的事情还是发生了。正确率急剧下降，跌了将近8个百分点。到这里，我们的问题有了答案，不是所的RAG系统都能保证：数据越多，效果越好。海量数据有可能会把AI喂吐，随着数据的增多，数据之间可能会有相互干扰，导致检索退化的问题，影响问答的质量。
 
+![5_数据变多效果变差](https://github.com/netease-youdao/QAnything/assets/29041332/5d1323ec-2252-4634-84d1-81abda17bc82)
+
+
+
 # 具体问题具体分析
 
 先抓一个典型看看，大连医科大学怎么样？这个问题在v2版本（加入第三批数据前）是能回答对的，v3版本（加入第三批数据后）回答错了。看了一下送到LLM的文本片段，居然全部都是大连理工大学相关的信息。
 
+![6_问题分析之大连医科大学的问答结果](https://github.com/netease-youdao/QAnything/assets/29041332/9a9ef4c1-4acc-49be-9a9d-6841be6460b6)
+
+
 主要原因是第三批加入的某些文档中恰好有大连理工大学xxx怎么样？的句子，和query大连医科大学怎么样？表面上看起来确实非常像，Embedding给它打了比较高的分。
 
 而类似大连医科大学师资介绍这样的片段相关性就稍微低了些。而LLM输入token有限制，前面两个最相关但是实际并不能回答query问题的片段就已经占满了token的窗口，只能把他俩送进LLM里。结果可想而知，啥都不知道。
+
+![7_RAG中的检索退化问题](https://github.com/netease-youdao/QAnything/assets/29041332/54b33ebe-0fb7-4b1d-989f-06d3d2bebd41)
+
 
 ## 语义检索：相似≠相关
 
@@ -90,9 +103,16 @@ Embedding也可以给出一个得分，但是这个得分描述的更多的是�
 
 如下图所示，从某种程度上，Embedding其实就是在算两个文本块中相似字符的个数占比，它分不清query中的重点是大连医科大学，在它看来每个字符的重要性都是一样的。感兴趣的话可以计算一下下图中红字部分的占比，和最后余弦相似度的得分基本是吻合的。
 
+![8_embedding原理](https://github.com/netease-youdao/QAnything/assets/29041332/8acf73bc-595c-444b-a7b1-39528ba16e99)
+
+
 ## Rerank（Cross-Encoder）
 
 Rerank本质是一个Cross-Encoder的模型。Cross-Encoder能让两个文本片段一开始就在BERT模型各层中通过self-attention进行交互。它能够用self-attention判断出来这个query中的重点在于大连医科大学，而不是怎么样？。所以，如下图所示，大连医科大学怎么样？这个query和大连医科大学创建于1947年…更相关。
+
+![9_rerank原理](https://github.com/netease-youdao/QAnything/assets/29041332/ff39d7d7-70bb-4fa9-a1d0-730ec72bfbcb)
+
+
 
 ## Cross-Encoder这么好，为什么不直接用？
 
@@ -111,6 +131,10 @@ Rerank本质是一个Cross-Encoder的模型。Cross-Encoder能让两个文本片
 # 两阶段检索在RAG中的实验
 
 我们对上面升学百科中的文本片段用Rerank模型再做一次排序，重排序后的结果如下图所示，左右可以对照着看，左边是Rerank之前的文本片段，右边是Rerank重排之后的文本片段。可以明显看到右边文本片段的得分和排序更加合理，和人的感受基本上是一致的。重排序之后送进LLM窗口内的文本和query是最相关的，语言模型也能轻松根据相关信息回答出问题，再也不会说不知道了。
+
+![10_两阶段检索在RAG中的实践](https://github.com/netease-youdao/QAnything/assets/29041332/fd442835-0951-4e86-ace3-f85f2e07038e)
+
+
 
 # QAnything：两阶段检索问答框架
 
@@ -132,6 +156,9 @@ QAnything具有以下特点：
 
 完全开源，完全免费！
 
+![11_QAnything系统架构](https://github.com/netease-youdao/QAnything/assets/29041332/3eb1c096-f3b9-4f07-8f1c-ebea370edc9a)
+
+
 QAnything使用的有道自研检索组件BCEmbedding有非常强悍的双语和跨语种能力，能消除语义检索里面的中英语言之间的差异。其中包含的embedding和rerank模型均达到业界SOTA，详细评测指标请参考：有道BECEmbedding模型和Rerank模型指标汇总，如果需要单独使用embedding和rerank组件，点击下面的链接进行下载：
 
 https://github.com/netease-youdao/BCEmbedding
@@ -140,7 +167,12 @@ https://github.com/netease-youdao/BCEmbedding
 
 至此，我们可以在以上两阶段检索的QAnything系统上重新跑前三批数据的实验了。结果如下：
 
+![12_加入rerank后的指标上升](https://github.com/netease-youdao/QAnything/assets/29041332/4ac7b741-12af-4fbb-bb8c-bd84f4b93c42)
+
 在数据不变的情况，两阶段检索问答准确率从52.8%提升到65.9%，这个结果再次证明了一阶段检索中存在数据互相干扰的情况。两阶段检索可以最大化的挖掘出数据的潜力，我们继续加数据，效果能够稳定提升。
+![13_QAnything实现数据越多效果越好](https://github.com/netease-youdao/QAnything/assets/29041332/e5f2c150-b2fe-4138-8d30-d372eff12c23)
+
+
 
 QAnything两阶段检索最大的意义不是在某一个实验上面提升了10个点。它最大的意义在于让“数据越多，效果越好”变成了现实。这是在准备开始优化一个RAG系统之前要确保的第一件事情。
 
@@ -149,6 +181,11 @@ QAnything两阶段检索最大的意义不是在某一个实验上面提升了10
 QAnything和有道领世联合推出「AI升学规划师」。基于QAnything强劲的检索增强生成能力和有道领世多年深耕的海量升学数据资料，可以为每个学生和家长配备一名私人AI升学规划师，提供更加全面、专业、及时的升学规划服务。
 
 基于「QAnything」，有道AI升学规划师在升学百科问答中准确率达到95%，可以解答用户关于高考政策、升学路径、学习生活以及职业规划等各种问题。并且随着不断地数据补充和更新，这个准确率会一直上涨。
+
+
+https://github.com/netease-youdao/QAnything/assets/29041332/7bc9f44c-58ab-421d-9581-7d00410ecbcd
+
+
 
 # 展望
 
