@@ -22,7 +22,7 @@ RAG的工作流程主要包含三个模块：
 
 生成（Generation）：将检索得到的前K个文本块和用户问题一起送进大模型，让大模型基于给定的文本块来回答用户的问题。
 
-有关RAG更全面的信息请参阅综述论文：Retrieval-Augmented Generation for Large Language Models: A Survey，不想阅读原始英文论文？使用「有道速读」快速了解什么是RAG？
+有关RAG更全面的信息请参阅综述论文：[Retrieval-Augmented Generation for Large Language Models: A Survey](https://arxiv.org/pdf/2312.10997.pdf)，不想阅读原始英文论文？[使用「有道速读」快速了解什么是RAG？](https://read.youdao.com/#/pdfView?docId=61c9ea1e55175d5c3416cbdea830abb8)
 
 # RAG系统：数据越多，效果越好吗？
 
