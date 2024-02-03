@@ -202,6 +202,8 @@ Agent：基于文档的问答能做的事情非常有限，Agent和RAG结合起�
 # 开源
 
 自从「QAnything」项目开放源代码以来，受到了开发社区的热烈欢迎和广泛认可。截至2024年2月1日，项目在GitHub上已经积累了3600多个星标，这反映出了其流行度和用户对其价值的高度评价。
+![15_star_history](https://github.com/netease-youdao/QAnything/assets/29041332/2dbd2dc0-6c1b-4621-8dbd-54d72ce13d8f)
+
 
 欢迎点击下面的链接下载试用：
 
@@ -211,6 +213,7 @@ QAnything gitee: https://gitee.com/netease-youdao/QAnything
 
 欢迎大家在GitHub上为「QAnything」加星助力，方便收到新版本更新的通知！
 
+![16_star_us](https://github.com/netease-youdao/QAnything/assets/29041332/1fa0e635-43a1-464f-ac3f-f39b634c0dba)
 
 
 # 参考信息
